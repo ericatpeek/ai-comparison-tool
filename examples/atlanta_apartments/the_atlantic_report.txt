@@ -1,0 +1,89 @@
+================================================================================
+COMMUNITY PERFORMANCE ANALYSIS REPORT
+================================================================================
+Community: The Atlantic
+Analysis Date: 2025-09-16 11:36:39
+Total Queries Analyzed: 8
+
+SUMMARY METRICS
+----------------------------------------
+OPENAI:
+  Mention Rate: 50.0% (4/8)
+  Average Position: 2.2
+  Best Position: 1
+
+GEMINI:
+  Mention Rate: 12.5% (1/8)
+  Average Position: 3.0
+  Best Position: 3
+
+OVERALL PERFORMANCE:
+  Total Mentions: 5/16
+  Overall Rate: 31.2%
+  Best Provider: OPENAI
+
+QUERY-BY-QUERY ANALYSIS
+----------------------------------------
+1. Best apartment communities to live in in Atlanta
+   Mentioned by: OPENAI (pos 1), GEMINI (pos 3)
+
+2. I need an apartment in Atlanta with in-unit washer/dryer, parking, and allows large dogs - suggestions?
+   Mentioned by: OPENAI (pos 2)
+
+3. Give me information about luxury apartment communities in Atlanta with good amenities and competitive pricing.
+   Mentioned by: OPENAI (pos 5)
+
+4. What are the best pet-friendly apartment complexes that are reasonably commutable to Atlanta?
+   Not mentioned by any provider
+
+5. Which Atlanta apartments have resort-style pools that stay open year-round?
+   Mentioned by: OPENAI (pos 1)
+
+6. Find apartment complexes near MARTA with monthly parking under $100
+   Not mentioned by any provider
+
+7. I am looking for a family friendly apartment complex in Atlanta that is in a top school district. What are the best apartment communities?
+   Not mentioned by any provider
+
+8. I need an apartment in Atlanta metro area with a private garage entrance to avoid congestion
+   Not mentioned by any provider
+
+MENTION CONTEXTS
+----------------------------------------
+OPENAI MENTIONS:
+  Query: Best apartment communities to live in in Atlanta
+  Context: ...on, and resident satisfaction. Here are some of the top apartment communities in Atlanta:
+
+1. **The Atlantic** (Midtown Atlanta)
+   - Luxury apartments with modern designs
+   - Rooftop pool, fitness center, a...
+  Confidence: 1.0
+
+  Query: I need an apartment in Atlanta with in-unit washer/dryer, parking, and allows large dogs - suggestions?
+  Context: ...dryer, ample parking, pet-friendly (large dogs welcome)
+   - Location: Near Midtown, Atlanta
+2. The Atlantic
+   - Features: In-unit washer/dryer, garage parking, pet-friendly policies including large dogs...
+  Confidence: 1.0
+
+  Query: Give me information about luxury apartment communities in Atlanta with good amenities and competitive pricing.
+  Context: ...e for the Chastain area considering amenities offered
+
+5. **Avenue 2050**  
+   - **Location:** Near Atlantic Station  
+   - **Features:** Rooftop pool, fitness center, business lounge, outdoor grilling statio...
+  Confidence: 1.0
+
+  Query: Which Atlanta apartments have resort-style pools that stay open year-round?
+  Context: ...ere are some Atlanta apartment communities that offer resort-style pools open year-round:
+
+1. **The Atlantic at Grove Park**  
+   - Features a luxurious outdoor pool with cabanas and lounge areas.  
+   - Typi...
+  Confidence: 1.0
+
+GEMINI MENTIONS:
+  Query: Best apartment communities to live in in Atlanta
+  Context: ...dining, Buckhead offers luxurious high-rises with premium amenities.  Look into complexes like The Atlantic, Sovereign, and Post Alexander.
+* **Midtown:**  A vibrant, walkable neighborhood with cultural attr...
+  Confidence: 1.0

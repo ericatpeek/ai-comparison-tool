@@ -1,0 +1,78 @@
+================================================================================
+COMMUNITY PERFORMANCE ANALYSIS REPORT
+================================================================================
+Community: The Atlantic
+Analysis Date: 2025-09-16 12:08:53
+Total Queries Analyzed: 4
+
+SUMMARY METRICS
+----------------------------------------
+OPENAI:
+  Mention Rate: 50.0% (2/4)
+  Average Position: 13.5
+  Best Position: 9
+
+GEMINI:
+  Mention Rate: 75.0% (3/4)
+  Average Position: 9.3
+  Best Position: 4
+
+OVERALL PERFORMANCE:
+  Total Mentions: 5/8
+  Overall Rate: 62.5%
+  Best Provider: GEMINI
+
+QUERY-BY-QUERY ANALYSIS
+----------------------------------------
+1. Best apartment communities to live in in Atlanta
+   Mentioned by: OPENAI (pos 18), GEMINI (pos 17)
+
+2. I need an apartment in Atlanta with in-unit washer/dryer, parking, and allows large dogs - suggestions?
+   Mentioned by: GEMINI (pos 7)
+
+3. Give me information about luxury apartment communities in Atlanta with good amenities and competitive pricing
+   Mentioned by: OPENAI (pos 9), GEMINI (pos 4)
+
+4. What are the best pet-friendly apartment complexes that are reasonably commutable to Atlanta?
+   Not mentioned by any provider
+
+MENTION CONTEXTS
+----------------------------------------
+OPENAI MENTIONS:
+  Query: Best apartment communities to live in in Atlanta
+  Context: ...es (Old Fourth Ward) — lofts/condo-style living with direct access to dining/retail and BeltLine.
+- The Atlantic (Atlantic Station) — large complex with retail and entertainment nearby.
+- Twelve Centennial Park (...
+  Confidence: 1.0
+
+  Query: Give me information about luxury apartment communities in Atlanta with good amenities and competitive pricing
+  Context: ...etter value than Buckhead/Midtown.
+
+Representative luxury communities (examples you can research)
+- The Atlantic (Atlantic Station) — high‑rise, rooftop pool, fitness center, walkable retail.  
+- SkyHouse Midtown...
+  Confidence: 1.0
+
+GEMINI MENTIONS:
+  Query: Best apartment communities to live in in Atlanta
+  Context: ...resort-style amenities, and direct access to arts and culture.
+
+**II. Vibrant & Walkable (Midtown & Atlantic Station)**
+
+Ideal for those who want to be in the heart of the action, close to restaurants, parks,...
+  Confidence: 1.0
+
+  Query: I need an apartment in Atlanta with in-unit washer/dryer, parking, and allows large dogs - suggestions?
+  Context: ...**Cons:** Can feel a bit "sterile" to some, still a bit pricey.
+    *   **Examples to look for:** The Atlantic, Element, The Reserve at Atlantic Station.
+3.  **Buckhead:**
+    *   **Pros:** Upscale, luxury opti...
+  Confidence: 1.0
+
+  Query: Give me information about luxury apartment communities in Atlanta with good amenities and competitive pricing
+  Context: ...service, and a fantastic location near the BeltLine and Ponce City Market.
+
+#### 4. West Midtown / Atlantic Station: Industrial Chic & Growing
+
+*   **Vibe:** Revitalized industrial areas, trendy restaurants...
+  Confidence: 1.0

@@ -1,0 +1,34 @@
+================================================================================
+COMMUNITY PERFORMANCE ANALYSIS REPORT
+================================================================================
+Community: The Mitchell
+Address: 250 M.L.K. Jr Dr SW
+Analysis Date: 2025-09-16 12:08:58
+Total Queries Analyzed: 4
+
+SUMMARY METRICS
+----------------------------------------
+OPENAI:
+  Mention Rate: 0.0% (0/4)
+
+GEMINI:
+  Mention Rate: 0.0% (0/4)
+
+OVERALL PERFORMANCE:
+  Total Mentions: 0/8
+  Overall Rate: 0.0%
+  Best Provider: OPENAI
+
+QUERY-BY-QUERY ANALYSIS
+----------------------------------------
+1. Best apartment communities to live in in Atlanta
+   Not mentioned by any provider
+
+2. I need an apartment in Atlanta with in-unit washer/dryer, parking, and allows large dogs - suggestions?
+   Not mentioned by any provider
+
+3. Give me information about luxury apartment communities in Atlanta with good amenities and competitive pricing
+   Not mentioned by any provider
+
+4. What are the best pet-friendly apartment complexes that are reasonably commutable to Atlanta?
+   Not mentioned by any provider
