@@ -23,79 +23,13 @@ from typing import List, Dict, Any, Optional
 
 # Import shared utilities
 from utils.file_utils import load_queries_from_file
+from utils.api_clients import call_openai_responses_api
 
 try:
     from openai import OpenAI
 except ImportError:
     print("Error: openai package not installed. Run: pip install openai")
     sys.exit(1)
-
-
-def call_responses_api_with_search(
-    prompt: str,
-    api_key: str,
-    model: str = "gpt-4o",
-    verbose: bool = False
-) -> Dict[str, Any]:
-    """
-    Call OpenAI Responses API with web search enabled.
-
-    Args:
-        prompt: User query
-        api_key: OpenAI API key
-        model: Model to use
-        verbose: Print detailed progress
-
-    Returns:
-        Dictionary with response, citations, and metadata
-    """
-    client = OpenAI(api_key=api_key)
-
-    try:
-        if verbose:
-            print(f"  Calling Responses API with web search...")
-
-        response = client.responses.create(
-            model=model,
-            tools=[{"type": "web_search"}],
-            input=prompt
-        )
-
-        # Extract response text
-        output_text = response.output_text if hasattr(response, 'output_text') else str(response)
-
-        # Extract citations
-        citations = []
-        citation_urls = []
-        if hasattr(response, 'annotations'):
-            for annotation in response.annotations:
-                if hasattr(annotation, 'type') and annotation.type == 'url_citation':
-                    url = getattr(annotation, 'url', None)
-                    title = getattr(annotation, 'title', None)
-                    citations.append({
-                        'url': url,
-                        'title': title,
-                        'location': getattr(annotation, 'location', None)
-                    })
-                    if url:
-                        citation_urls.append(url)
-
-        return {
-            'content': output_text,
-            'citations': citations,
-            'citation_urls': citation_urls,
-            'success': True,
-            'error': None
-        }
-
-    except Exception as e:
-        return {
-            'content': None,
-            'citations': [],
-            'citation_urls': [],
-            'success': False,
-            'error': str(e)
-        }
 
 
 def process_batch_with_web_search(
@@ -159,7 +93,7 @@ def process_batch_with_web_search(
             timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
             # Call API
-            result = call_responses_api_with_search(
+            result = call_openai_responses_api(
                 prompt=query,
                 api_key=api_key,
                 model=model,
