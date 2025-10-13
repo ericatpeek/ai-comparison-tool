@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}CSV Comparison Files - AI Comparison Tool{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>CSV Comparison Files</h1>
+    <p class="subtitle">Select a file to view AI response comparisons</p>
+</div>
+
+<div class="search-box">
+    <input type="text" id="searchInput" placeholder="Search by filename..." onkeyup="filterTable()">
+</div>
+
+{% if csv_files %}
+<div class="table-responsive">
+    <table id="csvTable">
+        <thead>
+            <tr>
+                <th>Filename</th>
+                <th>Total Rows</th>
+                <th>Created Date</th>
+                <th>Size</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for file in csv_files %}
+            <tr>
+                <td>
+                    <a href="{{ url_for('comparison_redirect', filename=file.filename) }}" class="filename-link">
+                        {{ file.filename }}
+                    </a>
+                </td>
+                <td>{{ file.row_count }}</td>
+                <td>{{ file.created_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>{{ (file.size_bytes / 1024) | round(1) }} KB</td>
+                <td class="actions">
+                    <a href="{{ url_for('comparison_redirect', filename=file.filename) }}" class="btn btn-primary btn-sm">View</a>
+                    <a href="{{ url_for('download_csv', filename=file.filename) }}" class="btn btn-secondary btn-sm">Download</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <p>No CSV files found in the project directory.</p>
+    <p class="help-text">CSV files should be placed in: <code>{{ config.CSV_BASE_DIR }}</code></p>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterTable() {
+    const input = document.getElementById('searchInput');
+    const filter = input.value.toLowerCase();
+    const table = document.getElementById('csvTable');
+    const rows = table.getElementsByTagName('tr');
+
+    for (let i = 1; i < rows.length; i++) {
+        const filename = rows[i].getElementsByTagName('td')[0];
+        if (filename) {
+            const textValue = filename.textContent || filename.innerText;
+            if (textValue.toLowerCase().indexOf(filter) > -1) {
+                rows[i].style.display = '';
+            } else {
+                rows[i].style.display = 'none';
+            }
+        }
+    }
+}
+</script>
+{% endblock %}

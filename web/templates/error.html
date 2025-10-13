@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}{{ error_code }} {{ error_title }} - AI Comparison Tool{% endblock %}
+
+{% block content %}
+<div class="error-page">
+    <div class="error-icon">⚠️</div>
+    <h1>{{ error_code }}</h1>
+    <h2>{{ error_title }}</h2>
+    <p class="error-description">{{ error_description }}</p>
+
+    <div class="error-actions">
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Go to Home</a>
+        <a href="javascript:history.back()" class="btn btn-secondary">Go Back</a>
+    </div>
+</div>
+{% endblock %}

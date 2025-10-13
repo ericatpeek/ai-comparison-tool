@@ -29,20 +29,28 @@ def extract_citations_unified(response: Any, provider: str) -> Dict[str, Any]:
         citation_urls = []
         citation_titles = []
 
-        if hasattr(response, 'annotations'):
-            for annotation in response.annotations:
-                if hasattr(annotation, 'type') and annotation.type == 'url_citation':
-                    url = getattr(annotation, 'url', None)
-                    title = getattr(annotation, 'title', None)
-                    citations.append({
-                        'url': url,
-                        'title': title,
-                        'location': getattr(annotation, 'location', None)
-                    })
-                    if url:
-                        citation_urls.append(url)
-                    if title:
-                        citation_titles.append(title)
+        # Navigate through output array to find message content
+        if hasattr(response, 'output') and response.output:
+            for output_item in response.output:
+                # Look for ResponseOutputMessage items (skip web_search_call items)
+                if hasattr(output_item, 'content') and output_item.content:
+                    for content_item in output_item.content:
+                        # Check for annotations in each content item
+                        if hasattr(content_item, 'annotations') and content_item.annotations:
+                            for annotation in content_item.annotations:
+                                if hasattr(annotation, 'type') and annotation.type == 'url_citation':
+                                    url = getattr(annotation, 'url', None)
+                                    title = getattr(annotation, 'title', None)
+                                    citations.append({
+                                        'url': url,
+                                        'title': title,
+                                        'start_index': getattr(annotation, 'start_index', None),
+                                        'end_index': getattr(annotation, 'end_index', None)
+                                    })
+                                    if url:
+                                        citation_urls.append(url)
+                                    if title:
+                                        citation_titles.append(title)
 
         return {
             'citations': citations,

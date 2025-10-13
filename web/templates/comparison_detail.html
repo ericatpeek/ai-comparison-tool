@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Comparison #{{ row_num + 1 }} - {{ filename }} - AI Comparison Tool{% endblock %}
+
+{% block content %}
+<div class="comparison-header">
+    <div class="header-top">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">&larr; Back to List</a>
+        <div class="header-meta">
+            <span class="meta-item">Row {{ row_num + 1 }} of {{ total_rows }}</span>
+            {% if query_number %}
+            <span class="meta-item">Query #{{ query_number }}</span>
+            {% endif %}
+            <span class="meta-item">{{ timestamp }}</span>
+        </div>
+        <a href="{{ url_for('download_row_json', filename=filename, row_num=row_num) }}" class="btn btn-secondary">Download JSON</a>
+    </div>
+
+    <div class="prompt-section">
+        <h2>Query</h2>
+        <div class="prompt-text">{{ prompt }}</div>
+    </div>
+
+    <div class="navigation">
+        {% if has_previous %}
+        <a href="{{ url_for('comparison_detail', filename=filename, row_num=row_num - 1) }}" class="btn btn-primary">&larr; Previous</a>
+        {% else %}
+        <button class="btn btn-primary" disabled>&larr; Previous</button>
+        {% endif %}
+
+        <span class="nav-info">{{ row_num + 1 }} / {{ total_rows }}</span>
+
+        {% if has_next %}
+        <a href="{{ url_for('comparison_detail', filename=filename, row_num=row_num + 1) }}" class="btn btn-primary">Next &rarr;</a>
+        {% else %}
+        <button class="btn btn-primary" disabled>Next &rarr;</button>
+        {% endif %}
+    </div>
+</div>
+
+<div class="comparison-grid">
+    <!-- OpenAI Column -->
+    <div class="response-column">
+        <div class="response-header">
+            <h3>OpenAI</h3>
+            {% if openai.success is not none %}
+                {% if openai.success %}
+                <span class="status-badge status-success">Success</span>
+                {% else %}
+                <span class="status-badge status-error">Failed</span>
+                {% endif %}
+            {% endif %}
+        </div>
+
+        <div class="response-content">
+            {% if openai.error %}
+            <div class="error-message">
+                <strong>Error:</strong> {{ openai.error }}
+            </div>
+            {% endif %}
+
+            {% if openai.response %}
+            <div class="response-text">{{ openai.response }}</div>
+            {% else %}
+            <div class="no-response">No response available</div>
+            {% endif %}
+        </div>
+
+        {% if openai.citations %}
+        <div class="citations-section">
+            <h4>Sources ({{ openai.citations | length }})</h4>
+            <ol class="citations-list">
+                {% for citation in openai.citations %}
+                <li>
+                    <span class="domain-badge">[{{ citation.domain }}]</span>
+                    {% if citation.title %}
+                    <div class="citation-title">{{ citation.title }}</div>
+                    {% endif %}
+                    <a href="{{ citation.url }}" target="_blank" rel="noopener noreferrer" class="citation-link">
+                        {{ citation.url }}
+                    </a>
+                </li>
+                {% endfor %}
+            </ol>
+        </div>
+        {% else %}
+        <div class="citations-section">
+            <h4>Sources</h4>
+            <p class="no-citations">No citations found</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Gemini Column -->
+    <div class="response-column">
+        <div class="response-header">
+            <h3>Gemini</h3>
+            {% if gemini.success is not none %}
+                {% if gemini.success %}
+                <span class="status-badge status-success">Success</span>
+                {% else %}
+                <span class="status-badge status-error">Failed</span>
+                {% endif %}
+            {% endif %}
+        </div>
+
+        <div class="response-content">
+            {% if gemini.error %}
+            <div class="error-message">
+                <strong>Error:</strong> {{ gemini.error }}
+            </div>
+            {% endif %}
+
+            {% if gemini.response %}
+            <div class="response-text">{{ gemini.response }}</div>
+            {% else %}
+            <div class="no-response">No response available</div>
+            {% endif %}
+        </div>
+
+        {% if gemini.citations %}
+        <div class="citations-section">
+            <h4>Sources ({{ gemini.citations | length }})</h4>
+            <ol class="citations-list">
+                {% for citation in gemini.citations %}
+                <li>
+                    <span class="domain-badge">[{{ citation.domain }}]</span>
+                    {% if citation.title %}
+                    <div class="citation-title">{{ citation.title }}</div>
+                    {% endif %}
+                    <a href="{{ citation.url }}" target="_blank" rel="noopener noreferrer" class="citation-link">
+                        {{ citation.url }}
+                    </a>
+                </li>
+                {% endfor %}
+            </ol>
+        </div>
+        {% else %}
+        <div class="citations-section">
+            <h4>Sources</h4>
+            <p class="no-citations">No citations found</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="bottom-navigation">
+    {% if has_previous %}
+    <a href="{{ url_for('comparison_detail', filename=filename, row_num=row_num - 1) }}" class="btn btn-primary">&larr; Previous</a>
+    {% else %}
+    <button class="btn btn-primary" disabled>&larr; Previous</button>
+    {% endif %}
+
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">Back to List</a>
+
+    {% if has_next %}
+    <a href="{{ url_for('comparison_detail', filename=filename, row_num=row_num + 1) }}" class="btn btn-primary">Next &rarr;</a>
+    {% else %}
+    <button class="btn btn-primary" disabled>Next &rarr;</button>
+    {% endif %}
+</div>
+{% endblock %}

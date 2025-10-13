@@ -1,0 +1,455 @@
+{% extends "base.html" %}
+
+{% block title %}Report: {{ filename }} - AI Comparison Tool{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Analytics Report</h1>
+    <p class="subtitle">{{ filename }}</p>
+    <div class="report-actions">
+        <a href="{{ url_for('reports_list') }}" class="btn btn-secondary">← Back to Reports</a>
+        <a href="{{ url_for('download_csv', filename=filename) }}" class="btn btn-primary">Download CSV</a>
+    </div>
+</div>
+
+<!-- Executive Summary -->
+<section class="report-section" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 32px; border-radius: 12px; margin-bottom: 32px;">
+    <h2 style="color: white; margin-top: 0;">Executive Summary</h2>
+
+    <div class="stats-grid" style="margin: 24px 0;">
+        <div class="stat-card" style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);">
+            <div class="stat-label" style="color: rgba(255,255,255,0.9);">Total Queries Analyzed</div>
+            <div class="stat-value" style="color: white;">{{ executive_summary.total_queries }}</div>
+        </div>
+        <div class="stat-card" style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);">
+            <div class="stat-label" style="color: rgba(255,255,255,0.9);">Citation Coverage</div>
+            <div class="stat-value" style="color: white;">{{ "%.1f"|format(executive_summary.url_coverage_pct) }}%</div>
+        </div>
+        <div class="stat-card" style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);">
+            <div class="stat-label" style="color: rgba(255,255,255,0.9);">Communities Found</div>
+            <div class="stat-value" style="color: white;">{{ executive_summary.total_apartments }}</div>
+        </div>
+        <div class="stat-card" style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);">
+            <div class="stat-label" style="color: rgba(255,255,255,0.9);">Unique Sources</div>
+            <div class="stat-value" style="color: white;">{{ executive_summary.total_domains }}</div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px;">
+        <!-- Top Apartments Highlight -->
+        <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);">
+            <h3 style="color: white; margin-top: 0; font-size: 1.1em;">🏢 Most Mentioned Community</h3>
+            {% if executive_summary.most_mentioned_apartment %}
+            <p style="font-size: 1.3em; font-weight: bold; margin: 8px 0; color: white;">
+                {{ executive_summary.most_mentioned_apartment.name }}
+            </p>
+            <p style="color: rgba(255,255,255,0.8); margin: 0;">
+                Mentioned {{ executive_summary.most_mentioned_apartment.count }} times across queries
+            </p>
+            {% else %}
+            <p style="color: rgba(255,255,255,0.8);">No apartment communities found</p>
+            {% endif %}
+        </div>
+
+        <!-- Top Source Highlight -->
+        <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);">
+            <h3 style="color: white; margin-top: 0; font-size: 1.1em;">🔗 Most Cited Source</h3>
+            {% if executive_summary.most_cited_domain %}
+            <p style="font-size: 1.3em; font-weight: bold; margin: 8px 0; color: white;">
+                {{ executive_summary.most_cited_domain.domain }}
+            </p>
+            <p style="color: rgba(255,255,255,0.8); margin: 0;">
+                {{ executive_summary.most_cited_domain.count }} citations ({{ executive_summary.most_cited_domain.percentage }}% of total)
+            </p>
+            {% else %}
+            <p style="color: rgba(255,255,255,0.8);">No citations found</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Key Insights -->
+    <div style="margin-top: 24px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);">
+        <h3 style="color: white; margin-top: 0; font-size: 1.1em;">📊 Key Insights</h3>
+        <ul style="color: rgba(255,255,255,0.9); margin: 0; padding-left: 20px;">
+            <li style="margin: 8px 0;">
+                <strong>API Performance:</strong> OpenAI achieved {{ "%.1f"|format(executive_summary.openai_success_rate) }}% success rate
+                {% if executive_summary.gemini_success_rate > 0 %}, Gemini {{ "%.1f"|format(executive_summary.gemini_success_rate) }}%{% endif %}
+            </li>
+            <li style="margin: 8px 0;">
+                <strong>Data Quality:</strong> {{ "%.1f"|format(executive_summary.url_coverage_pct) }}% of queries included source citations ({{ executive_summary.total_urls }} unique URLs)
+            </li>
+            <li style="margin: 8px 0;">
+                <strong>Community Coverage:</strong> Identified {{ executive_summary.total_apartments }} unique apartment communities mentioned across responses
+            </li>
+            <li style="margin: 8px 0;">
+                <strong>Source Diversity:</strong> Responses cited {{ executive_summary.total_domains }} different domains/sources
+            </li>
+        </ul>
+    </div>
+</section>
+
+<!-- Summary Statistics -->
+<section class="report-section">
+    <h2>Summary Statistics</h2>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Queries</div>
+            <div class="stat-value">{{ summary.total_queries }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">OpenAI Success Rate</div>
+            <div class="stat-value">{{ "%.1f"|format((summary.openai_success_count / summary.total_queries * 100) if summary.total_queries > 0 else 0) }}%</div>
+            <div class="stat-detail">{{ summary.openai_success_count }}/{{ summary.total_queries }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Gemini Success Rate</div>
+            <div class="stat-value">{{ "%.1f"|format((summary.gemini_success_count / summary.total_queries * 100) if summary.total_queries > 0 else 0) }}%</div>
+            <div class="stat-detail">{{ summary.gemini_success_count }}/{{ summary.total_queries }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Avg OpenAI Citations</div>
+            <div class="stat-value">{{ "%.1f"|format(summary.avg_openai_citations) }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Avg Gemini Citations</div>
+            <div class="stat-value">{{ "%.1f"|format(summary.avg_gemini_citations) }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Unique Domains</div>
+            <div class="stat-value">{{ summary.total_unique_domains }}</div>
+        </div>
+    </div>
+</section>
+
+<!-- Top Cited Domains Comparison -->
+<section class="report-section">
+    <h2>Top Cited Domains</h2>
+    <div class="two-column-grid">
+        <!-- OpenAI Top Domains -->
+        <div class="report-column">
+            <h3>OpenAI</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Domain</th>
+                        <th>Count</th>
+                        <th>%</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for domain in top_domains_openai[:10] %}
+                    <tr>
+                        <td>{{ domain.rank }}</td>
+                        <td><strong>{{ domain.domain }}</strong></td>
+                        <td>{{ domain.count }}</td>
+                        <td>{{ "%.1f"|format(domain.percentage) }}%</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Gemini Top Domains -->
+        <div class="report-column">
+            <h3>Gemini</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Domain</th>
+                        <th>Count</th>
+                        <th>%</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for domain in top_domains_gemini[:10] %}
+                    <tr>
+                        <td>{{ domain.rank }}</td>
+                        <td><strong>{{ domain.domain }}</strong></td>
+                        <td>{{ domain.count }}</td>
+                        <td>{{ "%.1f"|format(domain.percentage) }}%</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Common vs Unique Domains -->
+<section class="report-section">
+    <h2>Domain Overlap Analysis</h2>
+    <div class="three-column-grid">
+        <!-- Common Domains -->
+        <div class="report-column">
+            <h3>Common Domains ({{ domain_analysis.common_domains|length }})</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Domain</th>
+                        <th>OpenAI</th>
+                        <th>Gemini</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for domain in domain_analysis.common_domains[:10] %}
+                    <tr>
+                        <td><strong>{{ domain.domain }}</strong></td>
+                        <td>{{ domain.openai_count }}</td>
+                        <td>{{ domain.gemini_count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- OpenAI Only -->
+        <div class="report-column">
+            <h3>OpenAI Only ({{ domain_analysis.openai_only|length }})</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Domain</th>
+                        <th>Count</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for domain in domain_analysis.openai_only[:10] %}
+                    <tr>
+                        <td><strong>{{ domain.domain }}</strong></td>
+                        <td>{{ domain.count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Gemini Only -->
+        <div class="report-column">
+            <h3>Gemini Only ({{ domain_analysis.gemini_only|length }})</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Domain</th>
+                        <th>Count</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for domain in domain_analysis.gemini_only[:10] %}
+                    <tr>
+                        <td><strong>{{ domain.domain }}</strong></td>
+                        <td>{{ domain.count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Response Length Comparison -->
+<section class="report-section">
+    <h2>Response Length Comparison</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Query</th>
+                <th>OpenAI Length</th>
+                <th>Gemini Length</th>
+                <th>Difference</th>
+                <th>Longer</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in response_lengths[:20] %}
+            <tr>
+                <td>{{ row.query_number }}</td>
+                <td>{{ row.prompt_preview }}</td>
+                <td>{{ row.openai_length }}</td>
+                <td>{{ row.gemini_length }}</td>
+                <td>{{ row.difference }}</td>
+                <td><strong>{{ row.longer_provider }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<!-- Citation Count Comparison -->
+<section class="report-section">
+    <h2>Citation Count Comparison</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Query</th>
+                <th>OpenAI Citations</th>
+                <th>Gemini Citations</th>
+                <th>Difference</th>
+                <th>More Citations</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in citation_comparison[:20] %}
+            <tr>
+                <td>{{ row.query_number }}</td>
+                <td>{{ row.prompt_preview }}</td>
+                <td>{{ row.openai_citations }}</td>
+                <td>{{ row.gemini_citations }}</td>
+                <td>{{ row.difference }}</td>
+                <td><strong>{{ row.more_citations }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<!-- Success/Failure Breakdown -->
+<section class="report-section">
+    <h2>Success/Failure Breakdown</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Query</th>
+                <th>OpenAI Status</th>
+                <th>Gemini Status</th>
+                <th>Errors</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in success_breakdown %}
+            <tr>
+                <td>{{ row.query_number }}</td>
+                <td>{{ row.prompt_preview }}</td>
+                <td>
+                    {% if row.openai_success %}
+                        <span class="status-success">✓ Success</span>
+                    {% else %}
+                        <span class="status-failure">✗ Failed</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if row.gemini_success %}
+                        <span class="status-success">✓ Success</span>
+                    {% else %}
+                        <span class="status-failure">✗ Failed</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if row.openai_error %}
+                        <span class="error-text">OpenAI: {{ row.openai_error[:50] }}...</span>
+                    {% endif %}
+                    {% if row.gemini_error %}
+                        <span class="error-text">Gemini: {{ row.gemini_error[:50] }}...</span>
+                    {% endif %}
+                    {% if not row.openai_error and not row.gemini_error %}
+                        -
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<!-- Apartment Community Analysis -->
+<section class="report-section">
+    <h2>Apartment Community Analysis</h2>
+    <p class="section-description">Apartment communities mentioned across all queries (extracted from response text)</p>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width: 50px;">Rank</th>
+                <th>Community Name</th>
+                <th style="width: 100px;">Mentions</th>
+                <th>Queries Mentioned In</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for apt in apartment_analysis[:30] %}
+            <tr>
+                <td>{{ apt.rank }}</td>
+                <td><strong>{{ apt.name }}</strong></td>
+                <td>{{ apt.count }}</td>
+                <td>
+                    <details>
+                        <summary>{{ apt.queries|length }} queries</summary>
+                        <ul style="margin: 8px 0; padding-left: 20px; font-size: 0.9em;">
+                            {% for q in apt.queries[:5] %}
+                            <li>Query {{ q.query_number }}: {{ q.prompt }}...</li>
+                            {% endfor %}
+                            {% if apt.queries|length > 5 %}
+                            <li><em>... and {{ apt.queries|length - 5 }} more</em></li>
+                            {% endif %}
+                        </ul>
+                    </details>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% if apartment_analysis|length == 0 %}
+    <p class="no-data">No apartment communities found in responses.</p>
+    {% endif %}
+</section>
+
+<!-- URL/Source Analysis -->
+<section class="report-section">
+    <h2>Source URL Analysis</h2>
+    <p class="section-description">URLs and domains cited in responses (extracted from markdown links and plain URLs)</p>
+
+    <div class="stats-grid" style="margin-bottom: 24px;">
+        <div class="stat-card">
+            <div class="stat-label">Total Unique URLs</div>
+            <div class="stat-value">{{ url_analysis.total_urls }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Total Unique Domains</div>
+            <div class="stat-value">{{ url_analysis.total_domains }}</div>
+        </div>
+    </div>
+
+    <h3>Top 20 Cited Domains</h3>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width: 50px;">Rank</th>
+                <th>Domain</th>
+                <th style="width: 100px;">Citations</th>
+                <th style="width: 80px;">%</th>
+                <th>Sample URLs</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for domain in url_analysis.top_domains %}
+            <tr>
+                <td>{{ domain.rank }}</td>
+                <td><strong>{{ domain.domain }}</strong></td>
+                <td>{{ domain.count }}</td>
+                <td>{{ domain.percentage }}%</td>
+                <td>
+                    <details>
+                        <summary>{{ domain.urls|length }} URLs</summary>
+                        <ul style="margin: 8px 0; padding-left: 20px; font-size: 0.85em;">
+                            {% for url in domain.urls[:5] %}
+                            <li><a href="{{ url }}" target="_blank" rel="noopener">{{ url[:80] }}...</a></li>
+                            {% endfor %}
+                            {% if domain.urls|length > 5 %}
+                            <li><em>... and {{ domain.urls|length - 5 }} more</em></li>
+                            {% endif %}
+                        </ul>
+                    </details>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% if url_analysis.top_domains|length == 0 %}
+    <p class="no-data">No URL citations found in responses.</p>
+    {% endif %}
+</section>
+
+{% endblock %}

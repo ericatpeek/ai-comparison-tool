@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - AI Comparison Tool{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Analytics Reports</h1>
+    <p class="subtitle">Select a CSV file to view detailed analytics and comparison reports</p>
+</div>
+
+{% if csv_files %}
+<div class="csv-list">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>CSV File</th>
+                <th>Queries</th>
+                <th>Date Created</th>
+                <th>Size</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for csv in csv_files %}
+            <tr>
+                <td><strong>{{ csv.filename }}</strong></td>
+                <td>{{ csv.row_count }} queries</td>
+                <td>{{ csv.created_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>{{ "%.1f"|format(csv.size_bytes / 1024) }} KB</td>
+                <td>
+                    <a href="{{ url_for('reports_detail', filename=csv.filename) }}" class="btn btn-primary">View Report</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <p>No CSV files found in the project directory.</p>
+    <p>Run a comparison to generate CSV data files.</p>
+</div>
+{% endif %}
+{% endblock %}

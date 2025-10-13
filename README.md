@@ -10,6 +10,7 @@ Professional-grade Python tool for comparing AI API responses from OpenAI and Go
 - **Interactive Conversations**: Desktop-like ChatGPT experience with multi-turn state
 - **Citation Extraction**: Automatic source detection and URL validation
 - **CSV Output**: Structured results for analysis and reporting
+- **Analytics & Reporting**: Generate comprehensive analysis reports from CSV results with entity extraction
 
 ## Quick Start
 
@@ -49,6 +50,7 @@ ai-comparison-tool/
 │   ├── api_clients.py      # OpenAI & Gemini API clients
 │   ├── citation_utils.py   # Citation extraction
 │   ├── file_utils.py       # Config & query loading
+│   ├── generate_report.py  # CSV analysis & report generation
 │   └── check_openai_models.py
 ├── examples/               # Sample queries and case studies
 │   ├── sample_queries.json
@@ -115,6 +117,79 @@ python -m core.batch_desktop_conversation --queries-file examples/sample_queries
 python -m core.batch_desktop_conversation \
   --queries-file queries.json \
   --model gpt-4o
+```
+
+## Analysis & Reporting
+
+After running batch comparisons, generate detailed analysis reports from your CSV results.
+
+### Generate Reports
+
+```bash
+# Generate markdown report
+python -m utils.generate_report --csv dual_provider_results.csv --output markdown
+
+# Generate JSON report for programmatic analysis
+python -m utils.generate_report --csv dual_provider_results.csv --output json
+
+# Display console report (always shown by default)
+python -m utils.generate_report --csv dual_provider_results.csv
+```
+
+### Report Contents
+
+The report generator extracts and analyzes:
+
+**Apartment Communities** (for domain-specific queries):
+- List all mentioned apartment/community names
+- Count mentions across all queries
+- Show which queries mentioned each community
+- Rank by frequency
+
+**Source Citations**:
+- Extract all URLs from provider responses
+- Count citation frequency per domain
+- List specific URLs from each source
+- Identify most/least cited sources
+
+**Summary Statistics**:
+- Total queries processed
+- Citation coverage (% of queries with sources)
+- Provider success/failure rates
+- Unique domains and URLs
+- Average citations per query
+
+### Output Files
+
+- `analysis_report.md` - Markdown formatted report
+- `analysis_report.json` - JSON data for external tools
+- Console output - Formatted text display
+
+### Example Report Output
+
+```
+APARTMENT COMMUNITIES MENTIONED
+================================
+1. Bolton Park (mentioned 5 times)
+   - Query 1: "Best apartment communities in Atlanta"
+   - Query 15: "Affordable communities near downtown"
+   ...
+
+TOP CITED SOURCES
+==================
+1. apartmentguide.com (35 citations)
+   - https://www.apartmentguide.com/blog/most-popular-apartments-in-atlanta/
+   - https://www.apartmentguide.com/blog/best-neighborhoods-in-atlanta/
+   ...
+
+SUMMARY STATISTICS
+===================
+Total queries: 40
+Queries with citations: 38 (95%)
+Total unique URLs: 127
+Total unique domains: 8
+Total apartment communities: 45
+Average citations per query: 8.2
 ```
 
 ## Configuration
