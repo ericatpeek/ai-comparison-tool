@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "atlassian": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["mcp-atlassian"],
+      "env": {
+        "JIRA_URL": "https://piiq.atlassian.net",
+        "CONFLUENCE_URL": "https://piiq.atlassian.net/wiki",
+        "JIRA_USERNAME": "eric@peek.us",
+        "JIRA_API_TOKEN": "${JIRA_API_TOKEN}"
+      }
+    }
+  }
+}
